@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Books List</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f8;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        nav {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        nav a {
+            text-decoration: none;
+            color: #2980b9;
+            margin: 0 10px;
+            font-weight: 600;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        .offers, .new-arrivals, .popular-books, .testimonials, .announcements {
+            max-width: 800px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2980b9;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #2980b9;
+            padding-bottom: 5px;
+        }
+        table.book-table {
+            width: 100%;
+            border-collapse: collapse;
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        table.book-table th, table.book-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        table.book-table th {
+            background-color: #2980b9;
+            color: white;
+        }
+        table.book-table tr:hover {
+            background-color: #f1f9ff;
+        }
+        a.action-link {
+            color: #27ae60;
+            font-weight: 600;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+        a.action-link:hover {
+            text-decoration: underline;
+        }
+        .status-available {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        .status-not-available {
+            color: #c0392b;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <h1>Books</h1>
+    <nav>
+        <a href="{% url 'add_book' %}">Add New Book</a> |
+        <a href="{% url 'register' %}">Register</a> |
+        <a href="{% url 'login' %}">Login</a> |
+        <a href="{% url 'logout' %}">Logout</a>
+    </nav>
+
+    <section class="offers">
+        <div class="section-title">Special Offers</div>
+        <ul>
+            <li>Get 20% off on all new arrivals this month!</li>
+            <li>Borrow 3 books and get 1 extra book free.</li>
+            <li>Exclusive member discounts on selected titles.</li>
+            <li>Free bookmarks with every book issued.</li>
+            <li>Weekend extended hours for library visits.</li>
+        </ul>
+    </section>
+
+    <section class="new-arrivals">
+        <div class="section-title">New Arrivals</div>
+        <ul>
+            {% for book in books|slice:":3" %}
+            <li><strong>{{ book.title }}</strong> by {{ book.author }}</li>
+            {% empty %}
+            <li>No new arrivals at the moment.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="popular-books">
+        <div class="section-title">Popular Books</div>
+        <ul>
+            {% for book in books|slice:"3:6" %}
+            <li><strong>{{ book.title }}</strong> by {{ book.author }}</li>
+            {% empty %}
+            <li>No popular books at the moment.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="testimonials">
+        <div class="section-title">Member Testimonials</div>
+        <blockquote>
+            "This library has an amazing collection and friendly staff!" - Jane D.
+        </blockquote>
+        <blockquote>
+            "I love the new arrivals and the special offers." - Mark S.
+        </blockquote>
+    </section>
+
+    <section class="announcements">
+        <div class="section-title">Library Announcements</div>
+        <ul>
+            <li>Library will be closed on public holidays.</li>
+            <li>New digital catalog coming soon.</li>
+        </ul>
+    </section>
+
+    <table class="book-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Quantity</th>
+                <th>Issued</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for book in books %}
+            <tr>
+                <td><strong>{{ book.title }}</strong></td>
+                <td>{{ book.author }}</td>
+                <td>{{ book.isbn }}</td>
+                <td>{{ book.quantity }}</td>
+                <td>{{ book.issued_count }}</td>
+                <td>
+                    {% if book.dynamic_available %}
+                        <span class="status-available">Available</span>
+                    {% else %}
+                        <span class="status-not-available">Not Available</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a class="action-link" href="{% url 'edit_book' book.pk %}">Edit</a>
+                    <a class="action-link" href="{% url 'delete_book' book.pk %}">Delete</a>
+                    <a class="action-link" href="{% url 'issue_book_with_id' book.pk %}">Issue</a>
+                    {% for issued_book in issued_books_not_returned %}
+                        {% if issued_book.book.pk == book.pk %}
+                            <a class="action-link" href="{% url 'return_book' issued_book.pk %}">Return</a>
+                        {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7">No books available.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

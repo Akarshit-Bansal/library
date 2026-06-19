@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Return Book</title>
+</head>
+<body>
+    <h1>Return Book</h1>
+    <form method="post">
+        {% csrf_token %}
+        <p>Are you sure you want to return the book: {{ issued_book.book.title }}?</p>
+        <p>Confirm return?</p>
+        <label><input type="radio" name="confirm_return" value="yes" required> Yes</label>
+        <label><input type="radio" name="confirm_return" value="no" required> No</label>
+
+        <p>
+            {{ form.return_date.label_tag }} {{ form.return_date }}
+        </p>
+
+        <p>
+            {{ form.late_fee.label_tag }} {{ form.late_fee }} 
+            <small>(Late fee: ₹150.00 fixed after 7 days)</small>
+        </p>
+
+        <p>
+            {{ form.misplaced_fee.label_tag }} {{ form.misplaced_fee }} 
+            <small>(Misplaced book fee: ₹{{ issued_book.book.cost }})</small>
+        </p>
+
+        <p>
+            {{ form.fees_paid.label_tag }} {{ form.fees_paid }}
+            <small>Mark fees as paid</small>
+        </p>
+
+        <h3>Pay Fees via UPI</h3>
+        <p>Scan the QR code below to pay fees:</p>
+        <img src="data:image/png;base64,{{ qr_code_base64 }}" alt="UPI Payment QR Code" style="width:200px;height:200px;">
+        <p>UPI ID: <strong>8077418972@ptaxis</strong></p>
+
+        <button type="submit">Return</button>
+    </form>
+    <a href="{% url 'list_books' %}">Back to Book List</a>
+</body>
+</html>

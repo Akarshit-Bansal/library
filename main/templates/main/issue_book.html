@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Issue Book</title>
+</head>
+<body>
+    <h1>Issue Book</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Issue</button>
+    </form>
+    <a href="{% url 'list_books' %}">Back to Book List</a>
+</body>
+</html>
